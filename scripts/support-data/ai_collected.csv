@@ -183,3 +183,6 @@
 "Congressional Budget Office","2025-01-17","downloaded and parsed from CBO's Excel files by a script written with AI"
 "Congressional Budget Office","2025-09-12","downloaded and parsed from CBO's Excel files by a script written with AI"
 "Congressional Budget Office","2026-02-11","downloaded and parsed from CBO's Excel files by a script written with AI"
+"Österreichisches Institut für Wirtschaftsforschung","2026-10-14","read from the forecast report's tables"
+"Institut für Höhere Studien - Institute for Advanced Studies (IHS)","2026-10-14","read from the forecast report's tables"
+"International Monetary Fund","2026-10-13","WEO database converted from the IMF's new data format"

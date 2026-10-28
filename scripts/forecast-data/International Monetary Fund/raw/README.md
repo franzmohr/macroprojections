@@ -1,6 +1,6 @@
 # IMF WEO vintages after October 2024 (LEI E7EXN6FJGRUTJYNZ3Z71)
 
-> **Note (merge of 2026-10-01):** `forecasts.csv` is now updated incrementally (see `prep.R`), and the raw XML files are no longer kept in the repository, `20250422_weo.xml` included. The April 2025 and October 2025 vintages in `forecasts.csv` come from the maintainer's own import, so `20251014_weo.csv` is not read (its publication date is already in `forecasts.csv`). Only `20260414_weo.csv` is added from the files described below.
+> **Note (merge of 2026-10-01):** `forecasts.csv` is now updated incrementally (see `prep.R`), and the raw XML files are no longer kept in the repository, `20250422_weo.xml` included. The April 2025 and October 2025 vintages in `forecasts.csv` come from the maintainer's own import, so `20251014_weo.csv` is not read (its publication date is already in `forecasts.csv`). Only `20260414_weo.csv` is added from the files described below. `20261013_weo.csv` (October 2026) was added on 2026-10-28, see the section on October 2026 at the end.
 
 Retrieved 2026-09-27. No values were typed in, interpolated or imputed.
 
@@ -11,21 +11,22 @@ Retrieved 2026-09-27. No values were typed in, interpolated or imputed.
 | April 2025 | 2025-04-22 | imf.org legacy page `weo-database/2025/april/download-entire-database` | SDMX 2.1 WEO_PUB XML, the same structure as 2021–2024 | `20250422_weo.xml` |
 | October 2025 | 2025-10-14 | IMF Data Portal, dataset `IMF.RES:WEO_2025_OCT_VINTAGE` (1.0.0) | Excel "WEO October 2025 Entire Dataset" and SDMX 2.1 from the API. The WEO_PUB SDMX file no longer exists. | `20251014_weo.csv` (converted) |
 | April 2026 | 2026-04-14 | IMF Data Portal, dataset `IMF.RES:WEO` (9.0.0, the current vintage) | Excel "April 2026 WEO Entire Dataset" and SDMX 2.1 from the API | `20260414_weo.csv` (converted) |
+| October 2026 | 2026-10-13 | IMF Data Portal, dataset `IMF.RES:WEO` (still labelled 9.0.0; April 2026 is now archived as `IMF.RES:WEO_2026_APR_VINTAGE` 1.0.0) | Excel "October 2026 WEO Entire Dataset in Excel" (`WEOOct2026all.xlsx`) and SDMX 2.1 from the API | `20261013_weo.csv` (converted, retrieved 2026-10-28) |
 
 - **No other vintages exist in between.** The WEO Updates of July 2025, January 2026 and July 2026 come without a database. The IMF's WEO Database Transition Guide (in `checks/`) says so explicitly.
-- **October 2026 is not out yet.** On 2026-09-27 the October 2026 WEO had not been published.
+- **October 2026** was not out yet on 2026-09-27. It was published on 2026-10-13 and added on 2026-10-28 (see the last section).
 - **Publication dates:** April 2025 is 22 April 2025, the date in the URL of the report's issue page. Its SDMX header and the portal copy (WEO 6.0.0) also carry `PUBLICATION_DATE 2025-04-22`. The portal's "Reports" list shows "14 Apr" for it, which looks like a portal error. October 2025 has `PUBLICATION_DATE 2025-10-14`. April 2026 has `PUBLICATION_DATE 2026-04-14`.
 - **The October 2025 portal dataset was updated after publication.** It carries `UPDATE_DATE 2025-11-19`, so the portal copy may include a correction made after publication. The Excel file and the API extract agree on every value (see Checks below).
 
 ## Files
 
 - `raw/20250422_weo.xml`: this is `xmlfile_APR2025.xml` from `original/weoapr2025-sdmxdata.zip`, unchanged. prep.R reads it without any change (tested with prep.R's `read_imf_pred()` verbatim: 3,177 rows, 193 economies).
-- `raw/20251014_weo.csv` and `raw/20260414_weo.csv`: the converted rows, with columns `year, variable, ctry, value, pubdate` written with `write.csv` exactly as in `forecasts.csv`. prep.R does **not** pick these up, because it lists only `*.xml` files. They have to be appended separately, e.g. by `rbind`-ing them onto the result of prep.R.
+- `raw/20251014_weo.csv` and `raw/20260414_weo.csv`: the converted rows, with columns `year, variable, ctry, value, pubdate` written with `write.csv` exactly as in `forecasts.csv`. prep.R appends a converted file when its publication date is not yet in `forecasts.csv` (see the note at the top).
 - `original/`: the files as downloaded:
   - `weoapr2025-sdmxdata.zip`, `weopub-dsd-apr2025.xlsx` and `weoapr2025all.xls`. The last is the April 2025 tab-delimited file in UTF-16, used only for the country code mapping.
   - `WEOOct2025all.xlsx` and `WEOApr2026all.xlsx`: the official entire-dataset Excel files from data.imf.org.
   - `WEO_2025_OCT_VINTAGE_1.0.0_…_sdmx21.xml` and `WEO_9.0.0_Apr2026_…_sdmx21.xml`: API extracts for the three indicators, used only for cross-checking. They came from `https://api.imf.org/external/sdmx/2.1/data/IMF.RES,<flow>,<version>/.NGDP_RPCH+PCPIPCH+LUR.A`.
-- `convert_new_format.R`: produces the two CSVs from the Excel files.
+- `convert_new_format.R`: produces the CSVs from the Excel files. The working folder is set with the environment variable `WEO_ROOT` (downloads in `<WEO_ROOT>/original/`, output in `<WEO_ROOT>/raw/`); vintages whose Excel file is missing are skipped.
 - `checks/`: the WEO Statistical Appendix Tables A and B for each vintage, the April 2026 Database Appendix, and the Transition Guide.
 
 ## How the new format was mapped onto prep.R's columns
@@ -112,3 +113,41 @@ In April 2026, 2025 is already an actual year for Austria, Germany and the US, s
 - **Some Excel metadata looks stale.** `COUNTRY_UPDATE_DATE` for Austria is 2025-09-18 even in April 2026, although the April 2026 values differ from October 2025. The values themselves match the published tables.
 - **The October 2025 portal copy may not be the original release.** It was updated on 2025-11-19, and I could not obtain a copy frozen at 2025-10-14 to compare. The legacy imf.org download page for October 2025 is a 404.
 - **Euro-area GDP and CPI and Liechtenstein** are left to your decision, as described above.
+
+## October 2026 (added 2026-10-28)
+
+Retrieved 2026-10-28 by an AI assistant (Claude), like the vintages above. No values were typed in, interpolated or imputed.
+
+**Source and version.**
+- Excel: "October 2026 WEO Entire Dataset in Excel", `WEOOct2026all.xlsx` (5,480,592 bytes, SHA-256 `2aa4f70a05931197b41ed7e0202dc56eee8d816858ac14521e4f8f5dbc38696c`), linked from https://data.imf.org/en/datasets/IMF.RES:WEO. The cover sheet says "October 2026". In the sheet `Countries`, every row has `DATASET = IMF.RES:WEO(9.0.0)`, `PUBLICATION_DATE = UPDATE_DATE = 2026-10-13T02:00:00Z`.
+- API: `https://api.imf.org/external/sdmx/2.1/data/IMF.RES,WEO,9.0.0/.NGDP_RPCH+PCPIPCH+LUR.A` (542 series, including G163). The dataset header has `PUBLICATION_DATE="2026-10-13T02:00:00Z"`.
+- The dataflow is still version 9.0.0, the same version number as the April 2026 release. The IMF replaced the data under the same version and moved April 2026 to `IMF.RES:WEO_2026_APR_VINTAGE` (1.0.0, `PUBLICATION_DATE 2026-04-14`). So "9.0.0" alone does not identify a vintage; use the publication date. Example: Austria's GDP growth for 2026 is 0.681765 in the April vintage and 0.641174 in the current `WEO` 9.0.0.
+- The portal's document list shows "12 OCT" next to the files; the data and the Statistical Appendix (PDF title "World Economic Outlook, October 2026; Statistical Appendix; October 13, 2026") carry 13 October 2026. The publication date used is 2026-10-13.
+- The ISO3 to WEO code map comes from `weoapr2025all.xls` (April 2025, re-downloaded from the imf.org legacy page `weo-database/2025/april/download-entire-database`), exactly as before.
+
+**Conversion.** `convert_new_format.R` unchanged in logic (fiscal years `FYxxxx/yy` → end year, `G163` from `Country Groups`, `KOS` → 967, Liechtenstein left out). Result: 2,998 rows, 192 economies (191 countries + euro area 163): LUR 654, NGDP_RPCH 1,199, PCPIPCH 1,145. No NA values, no duplicate keys. The euro area again has all three variables (6 rows each, 2026–2031). The fiscal-year last-actual values in this vintage are FY2020/21, FY2021/22, FY2023/24 (2 series), FY2024/25 (21) and FY2025/26 (14).
+
+**Comparison with April 2026 (3,142 rows / 192 economies): 144 rows fewer.**
+- The main reason: for many series 2025 is now an actual year (last actual 2024 → 2025, or FY2024/25 → FY2025/26) while the horizon still ends in 2031, so they lose one row. Of 484 country-variable series in both vintages, 354 start in the same year as in April, 120 one year later and 10 two or more years later.
+- Senegal (722) has no projections: its GDP and CPI cells from 2026 on are empty. The Statistical Appendix says Senegal's projections for 2026–31 "are excluded from publication because of ongoing program discussions" (−14 rows).
+- Jordan (439) LUR and Egypt (469) LUR have no projections any more (−7, −6). Venezuela (299) GDP has only 2026–27 (−7). Lebanon (446) GDP has only 2025 (estimates and projections for 2026–31 are omitted, per the Appendix; −3). Central African Republic (626, GDP rebased, last actual now 2022) and Niger (692) GDP −3 each.
+- Sri Lanka (524) is back with 6 rows per variable (+18); in April 2026 its cells were empty. Bolivia (218) now has 6 rows per variable instead of 1 (+15).
+- India: GDP and CPI now have last actual FY2025/26, so under the end-year rule the WEO column 2026 (which the WEO tables label 2026 = FY2026/27) is cut off and the rows start in 2027. This follows the rule used for all earlier vintages, but it means India's GDP projection labelled 2026 (7.012 in the API) is not in the data.
+
+**Checks.**
+1. *Excel versus API, whole vintage.* The API extract, cut off with the Excel `LATEST_ACTUAL_ANNUAL_DATA` and mapped with the same code map, gives exactly the same 2,998 keys. All values agree at 3 decimals except 7 half-way rounding cases (difference 0.001), e.g. San Marino (135) LUR 2026 4.4425 in the API against 4.443 in Excel, Canada (156) LUR 2029 and Vanuatu (846) CPI 2028. Excel values are rounded to 3 decimals.
+2. *Statistical Appendix* (`statsappendix.pdf`, Tables A1, A2, A4, A6, A7, B1, all dated 13 October 2026). File → table, 2026 / 2027:
+
+| Economy | GDP | CPI | LUR |
+|---|---|---|---|
+| United States 111 | 2.328 → 2.3 ✓ / 2.293 → 2.3 ✓ | 3.648 → 3.6 ✓ / 2.835 → 2.8 ✓ | 4.164 → 4.2 ✓ / 3.994 → 4.0 ✓ |
+| Euro area 163 | 1.119 → 1.1 ✓ / 1.208 → 1.2 ✓ | 3.055 → 3.1 ✓ / 2.821 → 2.8 ✓ | 6.327 → 6.3 ✓ / 6.256 → 6.3 ✓ |
+| Austria 122 | 0.641 → 0.6 ✓ / 0.855 → 0.9 ✓ | 3.104 → 3.1 ✓ / 3.265 → 3.3 ✓ | 5.726 → 5.7 ✓ / 5.610 → 5.6 ✓ |
+| Germany 134 | 1.320 → 1.3 ✓ / 1.088 → 1.1 ✓ | 2.715 → 2.7 ✓ / 3.116 → 3.1 ✓ | 3.966 → 4.0 ✓ / 3.668 → 3.7 ✓ |
+| China 924 | 4.468 → 4.5 ✓ / 4.008 → 4.0 ✓ | 1.028 → 1.0 ✓ / 1.356 → 1.4 ✓ | |
+| Japan 158 | 0.750 → 0.7 ✓\* / 0.670 → 0.7 ✓ | | |
+| India 534 | (cut off) / 7.015 → 7.0 ✓ | (cut off) / 4.413 → 4.4 ✓ | |
+
+\* 0.74956 in the API. World growth (G001, not kept in the data) is 3.061 / 3.428 in the API and 3.1 / 3.4 in Table A1.
+
+3. *prep.R.* Run on 2026-10-28: `forecasts.csv` went from 34,466 to 37,464 rows. The 2,998 added rows are exactly `20261013_weo.csv` (pubdate 2026-10-13); the 34,466 earlier rows are unchanged, byte for byte.

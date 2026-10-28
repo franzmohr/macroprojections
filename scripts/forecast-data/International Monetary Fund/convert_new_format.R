@@ -1,5 +1,5 @@
 # Converts the WEO vintages published on the IMF Data Portal (October 2025,
-# April 2026), which are no longer issued as WEO_PUB SDMX files, into the
+# April 2026, October 2026), which are no longer issued as WEO_PUB SDMX files, into the
 # columns that prep.R produces: year, variable, ctry, value, pubdate.
 #
 # Source: the official "WEO <Month> <Year> Entire Dataset in Excel" files
@@ -15,7 +15,14 @@ suppressPackageStartupMessages({
   library(readxl)
 })
 
-root <- "C:/Users/mo_fr/AppData/Local/Temp/claude/D--workspace-r-bvartools/139db88b-2aa1-4cf7-9255-29204084a6a0/scratchpad/mp_consumption/E7EXN6FJGRUTJYNZ3Z71_weo/"
+# Working folder (outside the repository): the downloads are expected in
+# <root>/original/ (the Excel files and weoapr2025all.xls), the converted
+# CSVs are written to <root>/raw/ and then copied to raw/ by hand. Set it with
+# the environment variable WEO_ROOT, e.g.
+#   WEO_ROOT=C:/temp/weo/ Rscript convert_new_format.R
+# Vintages whose Excel file is not in <root>/original/ are skipped.
+root <- Sys.getenv("WEO_ROOT", "C:/Users/mo_fr/AppData/Local/Temp/claude/D--workspace-r-bvartools/139db88b-2aa1-4cf7-9255-29204084a6a0/scratchpad/mp_consumption/E7EXN6FJGRUTJYNZ3Z71_weo/")
+root <- paste0(sub("/+$", "", gsub("\\\\", "/", root)), "/")
 orig <- paste0(root, "original/")
 
 vars <- c("NGDP_RPCH", "PCPIPCH", "LUR")
@@ -96,10 +103,15 @@ convert <- function(file, pubdate) {
 
 vintages <- list(
   list(file = "WEOOct2025all.xlsx", pubdate = "2025-10-14", out = "20251014_weo.csv"),
-  list(file = "WEOApr2026all.xlsx", pubdate = "2026-04-14", out = "20260414_weo.csv")
+  list(file = "WEOApr2026all.xlsx", pubdate = "2026-04-14", out = "20260414_weo.csv"),
+  list(file = "WEOOct2026all.xlsx", pubdate = "2026-10-13", out = "20261013_weo.csv")
 )
 
 if (sys.nframe() == 0L) for (v in vintages) {
+  if (!file.exists(paste0(orig, v$file))) {
+    message("skipped, not in ", orig, ": ", v$file)
+    next
+  }
   res <- convert(v$file, v$pubdate)
   write.csv(res, paste0(root, "raw/", v$out), row.names = FALSE)
   cat(v$out, ":", nrow(res), "rows,", length(unique(res$ctry)), "countries\n")
